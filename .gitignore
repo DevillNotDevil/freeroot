@@ -26,3 +26,6 @@
 /.distro
 /.devill-rootfs.tar.gz
 /.devill-rootfs.tar.gz.sums
+
+# Accidental nested clone / local test folder
+/freeroot/
