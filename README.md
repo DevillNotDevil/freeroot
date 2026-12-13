@@ -34,8 +34,8 @@ The root filesystem is installed into the **current directory**, so use a
 dedicated folder:
 
 ```sh
-git clone https://github.com/DevillNotDevil/devills-free-root.git devill-root
-cd devill-root
+git clone https://github.com/DevillNotDevil/freeroot.git freeroot
+cd freeroot
 bash devill.sh
 ```
 
@@ -93,10 +93,10 @@ DEVIL_DISTRO=debian bash noninteractive.sh
 Each environment lives in its own folder. Clone/copy the repo once per distro:
 
 ```sh
-git clone https://github.com/DevillNotDevil/devills-free-root.git ubuntu-root
+git clone https://github.com/DevillNotDevil/freeroot.git ubuntu-root
 cd ubuntu-root && bash devill.sh ubuntu
 
-git clone https://github.com/DevillNotDevil/devills-free-root.git debian-root
+git clone https://github.com/DevillNotDevil/freeroot.git debian-root
 cd ../debian-root && bash devill.sh debian
 ```
 
@@ -156,7 +156,7 @@ transactional). Create a new folder for a newer release.
 To remove an environment, delete its folder:
 
 ```sh
-rm -rf ~/devill-root
+rm -rf ~/freeroot
 ```
 
 Nothing is installed outside that folder.
