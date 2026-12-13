@@ -1,60 +1,31 @@
 Devill's Free Root
-==================
+Copyright 2026 DevillNotDevil
+https://github.com/DevillNotDevil/freeroot
 
-The shell scripts in this repository are original work released under the MIT
-License (see LICENSE). They were inspired by, and follow the same approach as,
-the freeroot project:
+Licensed under the Apache License, Version 2.0. See the LICENSE file.
 
-  foxytouxxx/freeroot
-  https://github.com/foxytouxxx/freeroot
-  Copyright (c) 2024 foxytouxxx
-  MIT License
+The Apache license covers the scripts and docs I wrote for this project.
+The pieces below are other people's work and stay under their own licenses.
 
-Prebuilt proot binaries
------------------------
+proot v5.5.0 (bundled binary)
+  Copyright (C) the PRoot authors, licensed under the GPL-2.0.
+  Source code: https://github.com/proot-me/proot
+  The scripts just run it as a separate program. The aarch64 static binary
+  comes from a community build of the same v5.5.0 source:
+  https://github.com/upleung/proot-releases
 
-The files `proot-x86_64` and `proot-aarch64` are statically linked builds of
-proot version 5.5.0:
+Root filesystem images (downloaded at install time, not stored in this repo)
+  - Ubuntu Base, from Canonical
+  - Debian rootfs (debuerreotype), plus the Docker Hub library/debian image
+    used for Debian 11
+  - Alpine Linux minirootfs, from the Alpine project
+  Each one is made of lots of packages with their own licenses. You'll find
+  them inside the installed system, for example in
+  /usr/share/doc/<package>/copyright on Ubuntu and Debian.
 
-  * `proot-x86_64` is the official static build published by the proot-me
-    project for the v5.5.0 release.
+Inspiration
+  The original idea came from foxytouxxx/freeroot
+  (https://github.com/foxytouxxx/freeroot).
 
-  * `proot-aarch64` is a static ARM64 build of the same proot v5.5.0 source
-    (commit 25dc6a31), rebuilt from that source with the project's release
-    build steps by the community `proot-releases` build pipeline
-    (https://github.com/upleung/proot-releases). Its x86_64 sibling produced
-    by the same pipeline is byte-identical to the official proot-me binary.
-
-  proot
-  https://github.com/proot-me/proot
-  https://github.com/proot-me/proot/releases/tag/v5.5.0
-  Copyright (C) 2011-2024 proot-me contributors
-  Licensed under the GNU General Public License, version 2 (GPL-2.0)
-
-proot is free software: you can redistribute it and/or modify it under the
-terms of the GNU General Public License as published by the Free Software
-Foundation, version 2 of the License. It is distributed in the hope that it
-will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
-Public License for more details: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-
-The corresponding proot source code is available from the proot-me project
-linked above.
-
-Root filesystem images
-----------------------
-
-Root filesystems are downloaded at install time and are not part of this
-repository. They remain under the licenses of their respective projects:
-
-  Ubuntu base images - Canonical Ltd.
-  https://cdimage.ubuntu.com/ubuntu-base/
-
-  Debian rootfs artifacts - debuerreotype/docker-debian-artifacts
-  https://github.com/debuerreotype/docker-debian-artifacts
-
-  Debian 11 rootfs - Docker Hub official image debian:bullseye-slim
-  https://hub.docker.com/_/debian
-
-  Alpine Linux minirootfs - Alpine Linux Development Team
-  https://alpinelinux.org/
+Ubuntu, Debian and Alpine Linux are trademarks of their respective owners.
+This project isn't affiliated with or endorsed by any of them.

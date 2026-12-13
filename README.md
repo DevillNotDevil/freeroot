@@ -1,5 +1,7 @@
 # Devill's Free Root
 
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+
 A fake root (uid 0) that runs on any Linux machine, or on an Android phone with
 [Termux](https://termux.dev). Under the hood it's
 [proot](https://proot-me.github.io/).
@@ -306,12 +308,21 @@ bash root.sh
 - Canonical, Debian and Alpine for the root filesystem images
 - Docker Hub `library/debian` for the Debian 11 minimal rootfs
 
-See [NOTICE](NOTICE) for details.
+The full attribution details are in [NOTICE](NOTICE).
 
 ## License
 
-The scripts in this repository are released under the MIT License. See
-[LICENSE](LICENSE).
+The scripts and docs here are licensed under the
+[Apache License 2.0](LICENSE). Use them, change them, share them, even in
+commercial stuff. Just keep the license and the [NOTICE](NOTICE) file with any
+copy you pass on, and say so if you changed something.
+
+A couple of things aren't covered by that license, though:
+
+- **proot**, the binary this project ships, is its own program under the GPL-2.0.
+  You can find its source at [proot-me/proot](https://github.com/proot-me/proot).
+- **The root filesystems** (Ubuntu, Debian, Alpine) get downloaded when you
+  install, and every package inside keeps its own license.
 
 ---
 
