@@ -316,10 +316,23 @@ The scripts and docs here are licensed under the
 [PolyForm Noncommercial License 1.0.0](LICENSE). Use them, change them and share
 them for any noncommercial purpose: personal projects, hobbies, learning,
 research, schools, charities and the like. Using them to make money is off the
-table unless you get permission from me first.
+table unless you fall under one of the extra permissions below or get my permission first.
 
-If you pass a copy on, include the license (or its URL) and the
-[NOTICE](NOTICE) file, since that's where the required copyright line lives.
+There are a few extra permissions so the small folks don't get caught up in this
+(full details in [ADDITIONAL-PERMISSIONS.md](ADDITIONAL-PERMISSIONS.md)):
+
+- **Creators and teachers:** videos, streams, articles, courses and the like
+  that feature this project are fine, even if they earn money. Just don't sell
+  or bundle copies of the software itself.
+- **Solo devs and tiny businesses:** free commercial use if you have fewer than
+  5 people and make under $10,000 USD a year, as long as you aren't reselling
+  the software or charging for access to it.
+- **Companies kicking the tires:** 30 days of internal evaluation, then you'll
+  need a commercial license.
+
+If you pass a copy on, include the license (or its URL), the
+[NOTICE](NOTICE) file and the additional permissions file, since that's where
+the required copyright line lives.
 
 Heads up that this is a source-available license, not an OSI-approved open
 source one.
