@@ -16,6 +16,8 @@ PROOT_BIN="$ROOTFS_DIR/usr/local/bin/proot"
 ARCHIVE="$ROOTFS_DIR/.devill-rootfs.tar.gz"
 MAX_RETRIES=50
 FALLBACK_PROOT_URL="https://raw.githubusercontent.com/foxytouxxx/freeroot/main"
+DOCKER_REGISTRY="https://registry-1.docker.io/v2/library/debian"
+DOCKER_IMAGE="bullseye-slim"
 
 # ---------------------------------------------------------------------------
 # Output helpers
@@ -58,14 +60,25 @@ EOF
 
 usage() {
   cat <<'EOF'
-Usage: bash root.sh [DISTRO]
+Usage: bash root.sh [DISTRO] [RELEASE]
 
-  DISTRO is one of: ubuntu, debian, alpine.
-  Without a DISTRO the installer shows a menu.
+  DISTRO    ubuntu | debian | alpine
+  RELEASE   ubuntu: 24.04, 22.04, 20.04
+            debian: 13, 12, 11
+            alpine: 3.25, 3.24, 3.23
+
+  Without arguments the installer shows a menu. If a DISTRO is given but
+  no RELEASE, the newest supported release of that distro is installed.
 
 Environment:
-  DEVIL_DISTRO          pick a distro without the menu
+  DEVIL_DISTRO          distribution (ubuntu, debian or alpine)
+  DEVIL_VERSION         release (24.04, 22.04, 13, 12, 3.25, ...)
   DEVIL_PROOT_URL_BASE  alternate download base for the proot binary
+
+Examples:
+  bash root.sh ubuntu 22.04
+  bash root.sh debian 12
+  bash root.sh alpine 3.24
 
 The root filesystem is installed into the CURRENT directory, so run this
 inside a dedicated folder. Running it again boots the existing environment.
@@ -80,12 +93,14 @@ detect_arch() {
     x86_64|amd64)
       ARCH=x86_64
       UBUNTU_ARCH=amd64
+      DEBIAN_ARCH=amd64
       DEBIAN_BRANCH=dist-amd64
       ALPINE_ARCH=x86_64
       ;;
     aarch64|arm64)
       ARCH=aarch64
       UBUNTU_ARCH=arm64
+      DEBIAN_ARCH=arm64
       DEBIAN_BRANCH=dist-arm64v8
       ALPINE_ARCH=aarch64
       ;;
@@ -101,6 +116,7 @@ detect_arch() {
 fetch() {
   url="$1"
   dest="$2"
+  auth="${3:-}"
   attempt=1
 
   if ! command -v curl >/dev/null 2>&1 && ! command -v wget >/dev/null 2>&1; then
@@ -109,12 +125,22 @@ fetch() {
 
   while [ "$attempt" -le "$MAX_RETRIES" ]; do
     if command -v curl >/dev/null 2>&1; then
-      if curl -fL --progress-bar --connect-timeout 10 --retry 2 --retry-delay 2 \
-           -o "$dest" "$url"; then
+      if [ -n "$auth" ]; then
+        if curl -fL --progress-bar --connect-timeout 10 --retry 2 --retry-delay 2 \
+             -H "Authorization: Bearer $auth" -o "$dest" "$url"; then
+          return 0
+        fi
+      elif curl -fL --progress-bar --connect-timeout 10 --retry 2 --retry-delay 2 \
+             -o "$dest" "$url"; then
         return 0
       fi
     else
-      if wget --tries=3 --timeout=15 --no-hsts -O "$dest" "$url"; then
+      if [ -n "$auth" ]; then
+        if wget --tries=3 --timeout=15 --no-hsts --header="Authorization: Bearer $auth" \
+             -O "$dest" "$url"; then
+          return 0
+        fi
+      elif wget --tries=3 --timeout=15 --no-hsts -O "$dest" "$url"; then
         return 0
       fi
     fi
@@ -180,25 +206,97 @@ set_distro() {
   esac
 }
 
+releases_for() {
+  case "$1" in
+    ubuntu) printf '24.04 22.04 20.04' ;;
+    debian) printf '13 12 11' ;;
+    alpine) printf '3.25 3.24 3.23' ;;
+  esac
+}
+
+default_release() {
+  case "$1" in
+    ubuntu) printf '24.04' ;;
+    debian) printf '13' ;;
+    alpine) printf '3.25' ;;
+  esac
+}
+
+release_supported() {
+  # Word splitting is intentional: releases_for returns a space-separated list.
+  # shellcheck disable=SC2046
+  for r in $(releases_for "$1"); do
+    [ "$r" = "$2" ] && return 0
+  done
+  return 1
+}
+
 distro_label() {
   case "$DISTRO" in
-    ubuntu) printf 'Ubuntu 22.04 LTS' ;;
-    debian) printf 'Debian 12 (Bookworm)' ;;
-    alpine) printf 'Alpine Linux 3.25' ;;
-    *)      printf '%s' "$DISTRO" ;;
+    ubuntu)
+      case "$RELEASE" in
+        24.04) printf 'Ubuntu 24.04 LTS' ;;
+        22.04) printf 'Ubuntu 22.04 LTS' ;;
+        20.04) printf 'Ubuntu 20.04 LTS' ;;
+        *)     printf 'Ubuntu %s' "$RELEASE" ;;
+      esac
+      ;;
+    debian)
+      case "$RELEASE" in
+        13) printf 'Debian 13 (Trixie)' ;;
+        12) printf 'Debian 12 (Bookworm)' ;;
+        11) printf 'Debian 11 (Bullseye)' ;;
+        *)  printf 'Debian %s' "$RELEASE" ;;
+      esac
+      ;;
+    alpine)
+      printf 'Alpine Linux %s' "$RELEASE"
+      ;;
+    *)
+      printf '%s' "$DISTRO"
+      ;;
+  esac
+}
+
+ubuntu_base_version() {
+  case "$RELEASE" in
+    24.04) printf '24.04.5' ;;
+    22.04) printf '22.04.5' ;;
+    20.04) printf '20.04.5' ;;
+  esac
+}
+
+debian_suite() {
+  case "$RELEASE" in
+    13) printf 'trixie' ;;
+    12) printf 'bookworm' ;;
+    11) printf 'bullseye' ;;
+  esac
+}
+
+alpine_patch() {
+  case "$RELEASE" in
+    3.25) printf '3.25.0' ;;
+    3.24) printf '3.24.4' ;;
+    3.23) printf '3.23.8' ;;
   esac
 }
 
 rootfs_url() {
   case "$DISTRO" in
     ubuntu)
-      printf '%s' "https://cdimage.ubuntu.com/ubuntu-base/releases/22.04/release/ubuntu-base-22.04.5-base-${UBUNTU_ARCH}.tar.gz"
+      printf '%s' "https://cdimage.ubuntu.com/ubuntu-base/releases/${RELEASE}/release/ubuntu-base-$(ubuntu_base_version)-base-${UBUNTU_ARCH}.tar.gz"
       ;;
     debian)
-      printf '%s' "https://raw.githubusercontent.com/debuerreotype/docker-debian-artifacts/${DEBIAN_BRANCH}/bookworm/oci/blobs/rootfs.tar.gz"
+      if [ "$RELEASE" = "11" ]; then
+        # Debian 11 minimal rootfs is pulled from Docker Hub instead.
+        printf '%s' ""
+      else
+        printf '%s' "https://raw.githubusercontent.com/debuerreotype/docker-debian-artifacts/${DEBIAN_BRANCH}/$(debian_suite)/oci/blobs/rootfs.tar.gz"
+      fi
       ;;
     alpine)
-      printf '%s' "https://dl-cdn.alpinelinux.org/alpine/v3.25/releases/${ALPINE_ARCH}/alpine-minirootfs-3.25.0-${ALPINE_ARCH}.tar.gz"
+      printf '%s' "https://dl-cdn.alpinelinux.org/alpine/v${RELEASE}/releases/${ALPINE_ARCH}/alpine-minirootfs-$(alpine_patch)-${ALPINE_ARCH}.tar.gz"
       ;;
   esac
 }
@@ -206,7 +304,7 @@ rootfs_url() {
 checksum_url() {
   case "$DISTRO" in
     ubuntu)
-      printf '%s' "https://cdimage.ubuntu.com/ubuntu-base/releases/22.04/release/SHA256SUMS"
+      printf '%s' "https://cdimage.ubuntu.com/ubuntu-base/releases/${RELEASE}/release/SHA256SUMS"
       ;;
     alpine)
       printf '%s.sha256' "$(rootfs_url)"
@@ -218,39 +316,76 @@ checksum_url() {
 }
 
 choose_distro() {
-  if [ -n "${DEVIL_DISTRO:-}" ]; then
-    set_distro "$DEVIL_DISTRO" || die "Unknown DEVIL_DISTRO '$DEVIL_DISTRO'. Use ubuntu, debian or alpine."
+  if [ -n "${DISTRO:-}" ]; then
+    if [ -z "${RELEASE:-}" ]; then
+      RELEASE="$(default_release "$DISTRO")"
+    fi
+    release_supported "$DISTRO" "$RELEASE" ||
+      die "Unsupported release '$RELEASE' for $DISTRO. Available: $(releases_for "$DISTRO")."
     return 0
   fi
 
-  [ -t 0 ] || die "No distribution selected and stdin is not a terminal. Pass one of: ubuntu, debian, alpine."
+  [ -t 0 ] || die "No distribution selected and stdin is not a terminal. Pass: ubuntu|debian|alpine [release]."
 
   while :; do
     printf '%sChoose a distribution to install:%s\n' "$C_BOLD" "$C_RESET"
-    printf '  1) Ubuntu 22.04 LTS    %s(glibc / apt, ~85 MB)%s\n' "$C_WHITE" "$C_RESET"
-    printf '  2) Debian 12 Bookworm  %s(glibc / apt, ~130 MB)%s\n' "$C_WHITE" "$C_RESET"
-    printf '  3) Alpine 3.25         %s(musl  / apk, ~11 MB)%s\n' "$C_WHITE" "$C_RESET"
-    printf 'Choice [1-3] (default 1): '
+    printf '  Ubuntu\n'
+    printf '    1) Ubuntu 24.04 LTS    %s(glibc / apt, ~85 MB)%s\n' "$C_WHITE" "$C_RESET"
+    printf '    2) Ubuntu 22.04 LTS    %s(glibc / apt, ~85 MB)%s\n' "$C_WHITE" "$C_RESET"
+    printf '    3) Ubuntu 20.04 LTS    %s(glibc / apt, ~80 MB)%s\n' "$C_WHITE" "$C_RESET"
+    printf '  Debian\n'
+    printf '    4) Debian 13 Trixie    %s(glibc / apt, ~130 MB)%s\n' "$C_WHITE" "$C_RESET"
+    printf '    5) Debian 12 Bookworm  %s(glibc / apt, ~130 MB)%s\n' "$C_WHITE" "$C_RESET"
+    printf '    6) Debian 11 Bullseye  %s(glibc / apt, ~90 MB)%s\n' "$C_WHITE" "$C_RESET"
+    printf '  Alpine\n'
+    printf '    7) Alpine 3.25         %s(musl  / apk, ~11 MB)%s\n' "$C_WHITE" "$C_RESET"
+    printf '    8) Alpine 3.24         %s(musl  / apk, ~11 MB)%s\n' "$C_WHITE" "$C_RESET"
+    printf '    9) Alpine 3.23         %s(musl  / apk, ~11 MB)%s\n' "$C_WHITE" "$C_RESET"
+    printf 'Choice [1-9] (default 1): '
     read -r answer || exit 1
     case "${answer:-1}" in
-      1) DISTRO=ubuntu; return 0 ;;
-      2) DISTRO=debian; return 0 ;;
-      3) DISTRO=alpine; return 0 ;;
+      1) DISTRO=ubuntu; RELEASE=24.04; return 0 ;;
+      2) DISTRO=ubuntu; RELEASE=22.04; return 0 ;;
+      3) DISTRO=ubuntu; RELEASE=20.04; return 0 ;;
+      4) DISTRO=debian; RELEASE=13; return 0 ;;
+      5) DISTRO=debian; RELEASE=12; return 0 ;;
+      6) DISTRO=debian; RELEASE=11; return 0 ;;
+      7) DISTRO=alpine; RELEASE=3.25; return 0 ;;
+      8) DISTRO=alpine; RELEASE=3.24; return 0 ;;
+      9) DISTRO=alpine; RELEASE=3.23; return 0 ;;
       *) warn "Invalid choice '$answer'." ;;
     esac
   done
 }
 
 detect_distro() {
+  detected_distro=""
+  detected_release=""
+  version_id=""
+
   if [ -f "$ROOTFS_DIR/etc/alpine-release" ]; then
-    DISTRO=alpine
+    detected_distro=alpine
+    detected_release="$(cut -d. -f1,2 "$ROOTFS_DIR/etc/alpine-release" 2>/dev/null)"
+  elif [ -f "$ROOTFS_DIR/etc/os-release" ]; then
+    version_id="$(sed -n 's/^VERSION_ID=//p' "$ROOTFS_DIR/etc/os-release" | tr -d '"' | head -n 1)"
+    case "$(sed -n 's/^ID=//p' "$ROOTFS_DIR/etc/os-release" | tr -d '"' | head -n 1)" in
+      ubuntu) detected_distro=ubuntu; detected_release="$version_id" ;;
+      debian) detected_distro=debian; detected_release="$version_id" ;;
+      alpine)
+        detected_distro=alpine
+        detected_release="$(printf '%s' "$version_id" | cut -d. -f1,2)"
+        ;;
+    esac
+  fi
+
+  if [ -n "$detected_distro" ] && set_distro "$detected_distro"; then
+    if [ -n "$detected_release" ] && release_supported "$DISTRO" "$detected_release"; then
+      RELEASE="$detected_release"
+    else
+      RELEASE="$(default_release "$DISTRO")"
+    fi
     return 0
   fi
-  if [ -f "$ROOTFS_DIR/etc/os-release" ]; then
-    id="$(sed -n 's/^ID=//p' "$ROOTFS_DIR/etc/os-release" | tr -d '"' | head -n 1)"
-    set_distro "$id" && return 0
-  fi
-  DISTRO=""
   return 1
 }
 
@@ -258,6 +393,11 @@ detect_distro() {
 # Installation
 # ---------------------------------------------------------------------------
 install_rootfs() {
+  if [ "$DISTRO" = "debian" ] && [ "$RELEASE" = "11" ]; then
+    install_debian_bullseye
+    return 0
+  fi
+
   url="$(rootfs_url)"
   name="${url##*/}"
   csum="$(checksum_url)"
@@ -279,6 +419,64 @@ install_rootfs() {
   if ! tar -xf "$ARCHIVE" -C "$ROOTFS_DIR"; then
     rm -f "$ARCHIVE"
     die "Failed to extract $name."
+  fi
+  rm -f "$ARCHIVE"
+
+  [ -d "$ROOTFS_DIR/etc" ] || die "The archive did not extract a usable root filesystem."
+}
+
+install_debian_bullseye() {
+  command -v curl >/dev/null 2>&1 || die "Debian 11 requires curl to pull its root filesystem."
+
+  say "Installing $(distro_label) root filesystem (Docker Hub)..."
+  say "  registry-1.docker.io/library/debian:${DOCKER_IMAGE}"
+
+  token="$(curl -fsSL --retry 3 "https://auth.docker.io/token?service=registry.docker.io&scope=repository:library/debian:pull" |
+    sed -n 's/.*"token":"\([^"]*\)".*/\1/p')"
+  [ -n "$token" ] || die "Could not get a Docker Hub token."
+
+  index_json="$(curl -fsSL --retry 3 \
+    -H "Authorization: Bearer $token" \
+    -H "Accept: application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.oci.image.index.v1+json" \
+    "$DOCKER_REGISTRY/manifests/$DOCKER_IMAGE")" ||
+    die "Could not download the Debian image index from Docker Hub."
+
+  manifest_digest="$(printf '%s' "$index_json" | tr '}' '\n' |
+    grep -F "\"architecture\":\"$DEBIAN_ARCH\"" |
+    grep -o 'sha256:[a-f0-9]\{64\}' | head -n 1)"
+  [ -n "$manifest_digest" ] ||
+    die "Docker Hub has no Debian 11 image for $DEBIAN_ARCH."
+
+  manifest_json="$(curl -fsSL --retry 3 \
+    -H "Authorization: Bearer $token" \
+    -H "Accept: application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json" \
+    "$DOCKER_REGISTRY/manifests/$manifest_digest")" ||
+    die "Could not download the Debian image manifest from Docker Hub."
+
+  layer_digest="$(printf '%s' "$manifest_json" |
+    grep -o '"layers":\[[^]]*\]' |
+    grep -o 'sha256:[a-f0-9]\{64\}' | head -n 1)"
+  [ -n "$layer_digest" ] || die "Could not find a rootfs layer in the Debian image."
+
+  if ! fetch "$DOCKER_REGISTRY/blobs/$layer_digest" "$ARCHIVE" "$token"; then
+    rm -f "$ARCHIVE"
+    die "Download failed after $MAX_RETRIES attempts. Check your connection and try again."
+  fi
+
+  expected="${layer_digest#sha256:}"
+  if ! actual="$(sha256_of "$ARCHIVE")"; then
+    warn "No sha256 tool found; skipping verification."
+  elif [ "$actual" != "$expected" ]; then
+    rm -f "$ARCHIVE"
+    die "Checksum mismatch for the Debian 11 layer (expected $expected, got $actual)."
+  else
+    good "Checksum verified."
+  fi
+
+  say "Extracting root filesystem (this can take a minute)..."
+  if ! tar -xf "$ARCHIVE" -C "$ROOTFS_DIR"; then
+    rm -f "$ARCHIVE"
+    die "Failed to extract the Debian 11 root filesystem."
   fi
   rm -f "$ARCHIVE"
 
@@ -307,7 +505,7 @@ install_proot() {
 setup_rootfs() {
   mkdir -p "$ROOTFS_DIR/root" "$ROOTFS_DIR/usr/local/bin"
   printf 'nameserver 1.1.1.1\nnameserver 1.0.0.1\n' > "$ROOTFS_DIR/etc/resolv.conf"
-  printf '%s\n' "$DISTRO" > "$DISTRO_FILE"
+  printf '%s %s\n' "$DISTRO" "$RELEASE" > "$DISTRO_FILE"
   touch "$MARKER"
 }
 
@@ -333,34 +531,54 @@ main() {
   esac
 
   DISTRO=""
+  RELEASE=""
+  REQUESTED_DISTRO=""
+  REQUESTED_RELEASE=""
+
   if [ -n "${DEVIL_DISTRO:-}" ]; then
     set_distro "$DEVIL_DISTRO" || die "Unknown DEVIL_DISTRO '$DEVIL_DISTRO'. Use ubuntu, debian or alpine."
   elif [ -n "${1:-}" ]; then
     set_distro "$1" || die "Unknown distribution '$1'. Use ubuntu, debian or alpine."
   fi
 
+  if [ -n "${DEVIL_VERSION:-}" ]; then
+    RELEASE="$DEVIL_VERSION"
+  elif [ -n "${2:-}" ]; then
+    RELEASE="$2"
+  fi
+
+  if [ -n "$DISTRO" ]; then
+    [ -n "$RELEASE" ] || RELEASE="$(default_release "$DISTRO")"
+    release_supported "$DISTRO" "$RELEASE" ||
+      die "Unsupported release '$RELEASE' for $DISTRO. Available: $(releases_for "$DISTRO")."
+    REQUESTED_DISTRO="$DISTRO"
+    REQUESTED_RELEASE="$RELEASE"
+  fi
+
   detect_arch
   banner
 
   if [ -f "$MARKER" ]; then
-    installed="$(cat "$DISTRO_FILE" 2>/dev/null || true)"
-    if [ -n "$installed" ] && set_distro "$installed"; then
-      :
+    installed_distro=""
+    installed_release=""
+    read -r installed_distro installed_release < "$DISTRO_FILE" 2>/dev/null || true
+
+    if [ -n "$installed_distro" ] && set_distro "$installed_distro"; then
+      if [ -n "$installed_release" ] && release_supported "$DISTRO" "$installed_release"; then
+        RELEASE="$installed_release"
+      else
+        detect_distro || RELEASE="$(default_release "$DISTRO")"
+      fi
     else
-      detect_distro || DISTRO=ubuntu
-      printf '%s\n' "$DISTRO" > "$DISTRO_FILE"
+      detect_distro || { DISTRO=ubuntu; RELEASE=24.04; }
     fi
 
-    if [ -n "${DEVIL_DISTRO:-}" ] || [ -n "${1:-}" ]; then
-      requested="$(printf '%s' "${DEVIL_DISTRO:-$1}" | tr '[:upper:]' '[:lower:]')"
-      case "$requested" in
-        ubuntu|debian|alpine) ;;
-        *) requested="" ;;
-      esac
-      if [ -n "$requested" ] && [ "$requested" != "$DISTRO" ]; then
-        warn "This folder already contains $(distro_label); booting it instead."
-        warn "Use a fresh folder to install $requested."
-      fi
+    printf '%s %s\n' "$DISTRO" "$RELEASE" > "$DISTRO_FILE"
+
+    if [ -n "$REQUESTED_DISTRO" ] &&
+       { [ "$REQUESTED_DISTRO" != "$DISTRO" ] || [ "$REQUESTED_RELEASE" != "$RELEASE" ]; }; then
+      warn "This folder already contains $(distro_label); booting it instead."
+      warn "Use a fresh folder to install $REQUESTED_DISTRO $REQUESTED_RELEASE."
     fi
 
     [ -x "$PROOT_BIN" ] || install_proot

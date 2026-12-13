@@ -44,5 +44,8 @@ repository. They remain under the licenses of their respective projects:
   Debian rootfs artifacts - debuerreotype/docker-debian-artifacts
   https://github.com/debuerreotype/docker-debian-artifacts
 
+  Debian 11 rootfs - Docker Hub official image debian:bullseye-slim
+  https://hub.docker.com/_/debian
+
   Alpine Linux minirootfs - Alpine Linux Development Team
   https://alpinelinux.org/
