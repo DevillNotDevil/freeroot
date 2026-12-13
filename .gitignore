@@ -1,0 +1,28 @@
+# A root filesystem is extracted into this folder when devill.sh runs.
+# Ignore it so `git status` stays clean.
+
+/bin/
+/boot/
+/dev/
+/etc/
+/home/
+/lib/
+/lib32/
+/lib64/
+/media/
+/mnt/
+/opt/
+/proc/
+/root/
+/run/
+/sbin/
+/srv/
+/sys/
+/tmp/
+/usr/
+/var/
+
+/.installed
+/.distro
+/.devill-rootfs.tar.gz
+/.devill-rootfs.tar.gz.sums

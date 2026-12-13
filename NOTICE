@@ -1,0 +1,48 @@
+Devill's Free Root
+==================
+
+The shell scripts in this repository are original work released under the MIT
+License (see LICENSE). They were inspired by, and follow the same approach as,
+the freeroot project:
+
+  foxytouxxx/freeroot
+  https://github.com/foxytouxxx/freeroot
+  Copyright (c) 2024 foxytouxxx
+  MIT License
+
+Prebuilt proot binaries
+-----------------------
+
+The files `proot-x86_64` and `proot-aarch64` are statically linked builds of
+proot version 5.3.0, redistributed unmodified from the freeroot repository
+(where the build is credited to dxomg).
+
+  proot
+  https://github.com/proot-me/proot
+  Copyright (C) 2011-2023 proot-me contributors
+  Licensed under the GNU General Public License, version 2 (GPL-2.0)
+
+proot is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License as published by the Free Software
+Foundation, version 2 of the License. It is distributed in the hope that it
+will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
+Public License for more details: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+
+The corresponding proot source code is available from the proot-me project
+linked above.
+
+Root filesystem images
+----------------------
+
+Root filesystems are downloaded at install time and are not part of this
+repository. They remain under the licenses of their respective projects:
+
+  Ubuntu base images - Canonical Ltd.
+  https://cdimage.ubuntu.com/ubuntu-base/
+
+  Debian rootfs artifacts - debuerreotype/docker-debian-artifacts
+  https://github.com/debuerreotype/docker-debian-artifacts
+
+  Alpine Linux minirootfs - Alpine Linux Development Team
+  https://alpinelinux.org/
