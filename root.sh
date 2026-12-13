@@ -392,7 +392,44 @@ detect_distro() {
 # ---------------------------------------------------------------------------
 # Installation
 # ---------------------------------------------------------------------------
+filesystem_supports_colons() {
+  probe="$ROOTFS_DIR/.devill-colon-probe:amd64"
+  rm -f "$probe" 2>/dev/null
+  if ( : > "$probe" ) 2>/dev/null; then
+    rm -f "$probe" 2>/dev/null
+    return 0
+  fi
+  rm -f "$probe" 2>/dev/null
+  return 1
+}
+
+require_colon_support() {
+  filesystem_supports_colons && return 0
+
+  fs_type=""
+  if command -v findmnt >/dev/null 2>&1; then
+    fs_type="$(findmnt -n -o FSTYPE --target "$ROOTFS_DIR" 2>/dev/null || true)"
+  fi
+  if [ -n "$fs_type" ]; then
+    where="this filesystem ($fs_type)"
+  else
+    where="this filesystem"
+  fi
+
+  die "$(printf '%s\n' \
+    "$where cannot store filenames containing ':', which Ubuntu and Debian need for dpkg." \
+    "Install into a native Linux filesystem instead, for example:" \
+    "  cd ~" \
+    "  git clone https://github.com/DevillNotDevil/freeroot.git freeroot" \
+    "  cd freeroot" \
+    "  bash root.sh $DISTRO $RELEASE")"
+}
+
 install_rootfs() {
+  if [ "$DISTRO" != "alpine" ]; then
+    require_colon_support
+  fi
+
   if [ "$DISTRO" = "debian" ] && [ "$RELEASE" = "11" ]; then
     install_debian_bullseye
     return 0
@@ -418,7 +455,7 @@ install_rootfs() {
   say "Extracting root filesystem (this can take a minute)..."
   if ! tar -xf "$ARCHIVE" -C "$ROOTFS_DIR"; then
     rm -f "$ARCHIVE"
-    die "Failed to extract $name."
+    die "Failed to extract $name. A partial filesystem may remain; use a fresh folder before retrying."
   fi
   rm -f "$ARCHIVE"
 
@@ -476,7 +513,7 @@ install_debian_bullseye() {
   say "Extracting root filesystem (this can take a minute)..."
   if ! tar -xf "$ARCHIVE" -C "$ROOTFS_DIR"; then
     rm -f "$ARCHIVE"
-    die "Failed to extract the Debian 11 root filesystem."
+    die "Failed to extract the Debian 11 root filesystem. A partial filesystem may remain; use a fresh folder before retrying."
   fi
   rm -f "$ARCHIVE"
 

@@ -30,6 +30,11 @@ Inspired by [foxytouxxx/freeroot](https://github.com/foxytouxxx/freeroot).
 | Network | Internet connection (rootfs is downloaded) |
 | Storage | ~11 MB (Alpine), ~80–90 MB (Ubuntu), ~90–130 MB (Debian) |
 
+> **Filesystem:** Ubuntu and Debian store package metadata in files named like
+> `libc6:amd64.list`, so install them on a native Linux filesystem (ext4,
+> btrfs, xfs, ...). NTFS/exFAT mounts — including many drives under `/mnt` —
+> reject `:` and the installer will stop before downloading.
+
 You do **not** need root privileges on the host.
 
 ---
@@ -37,7 +42,7 @@ You do **not** need root privileges on the host.
 ## Quick start
 
 The root filesystem is installed into the **current directory**, so use a
-dedicated folder:
+dedicated folder on a native Linux filesystem (your home directory is ideal):
 
 ```sh
 git clone https://github.com/DevillNotDevil/freeroot.git freeroot
@@ -234,6 +239,21 @@ releases: Ubuntu `24.04`, `22.04`, `20.04`; Debian `13`, `12`, `11`; Alpine
 
 **"Unsupported CPU architecture"** – only `x86_64` and `aarch64` proot binaries
 are bundled.
+
+**Installer stops with "cannot store filenames containing ':'"** – you are on a
+filesystem that rejects `:` (typically NTFS/exFAT under `/mnt`). Ubuntu and
+Debian need those names for dpkg. Install into a native Linux filesystem:
+
+```sh
+cd ~
+git clone https://github.com/DevillNotDevil/freeroot.git freeroot
+cd freeroot
+bash root.sh
+```
+
+**`tar: ... Cannot open: Invalid argument`** – the same filesystem issue
+appeared during extraction. Remove the partially extracted folder and retry on
+a native Linux filesystem, as above.
 
 **Download fails** – the installer retries 50 times. Check your connection, or
 set a mirror through `DEVIL_PROOT_URL_BASE` for the proot binary. Rootfs URLs
