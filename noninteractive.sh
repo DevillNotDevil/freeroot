@@ -15,4 +15,4 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" 2>/dev/null && pwd)"
 DISTRO="${DEVIL_DISTRO:-${1:-ubuntu}}"
 
 export DEVIL_DISTRO="$DISTRO"
-exec bash "$SCRIPT_DIR/devill.sh"
+exec bash "$SCRIPT_DIR/root.sh"

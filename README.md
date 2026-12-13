@@ -36,7 +36,7 @@ dedicated folder:
 ```sh
 git clone https://github.com/DevillNotDevil/freeroot.git freeroot
 cd freeroot
-bash devill.sh
+bash root.sh
 ```
 
 You will get a menu:
@@ -60,7 +60,7 @@ To enter the same environment again later, just run the script from the same
 folder:
 
 ```sh
-bash devill.sh
+bash root.sh
 ```
 
 ---
@@ -70,9 +70,9 @@ bash devill.sh
 Skip the menu entirely:
 
 ```sh
-bash devill.sh ubuntu
-bash devill.sh debian
-bash devill.sh alpine
+bash root.sh ubuntu
+bash root.sh debian
+bash root.sh alpine
 ```
 
 Or use the non-interactive wrapper (defaults to Ubuntu, like the original
@@ -94,10 +94,10 @@ Each environment lives in its own folder. Clone/copy the repo once per distro:
 
 ```sh
 git clone https://github.com/DevillNotDevil/freeroot.git ubuntu-root
-cd ubuntu-root && bash devill.sh ubuntu
+cd ubuntu-root && bash root.sh ubuntu
 
 git clone https://github.com/DevillNotDevil/freeroot.git debian-root
-cd ../debian-root && bash devill.sh debian
+cd ../debian-root && bash root.sh debian
 ```
 
 ---
@@ -176,7 +176,7 @@ are defined in `rootfs_url()` if you need to point to a mirror.
 `ptrace`. Try a normal Linux user account or a Termux install.
 
 **No DNS inside the environment** – the installer writes Cloudflare DNS into
-`etc/resolv.conf`. If you moved the folder, re-run `devill.sh` once so the file
+`etc/resolv.conf`. If you moved the folder, re-run `root.sh` once so the file
 is refreshed.
 
 ---

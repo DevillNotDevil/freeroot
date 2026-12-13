@@ -1,4 +1,4 @@
-# A root filesystem is extracted into this folder when devill.sh runs.
+# A root filesystem is extracted into this folder when root.sh runs.
 # Ignore it so `git status` stays clean.
 
 /bin/

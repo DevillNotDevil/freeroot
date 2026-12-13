@@ -58,7 +58,7 @@ EOF
 
 usage() {
   cat <<'EOF'
-Usage: bash devill.sh [DISTRO]
+Usage: bash root.sh [DISTRO]
 
   DISTRO is one of: ubuntu, debian, alpine.
   Without a DISTRO the installer shows a menu.
