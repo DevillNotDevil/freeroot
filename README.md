@@ -1,6 +1,6 @@
 # Devill's Free Root
 
-[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm_Noncommercial_1.0.0-blue.svg)](LICENSE)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
 A fake root (uid 0) that runs on any Linux machine, or on an Android phone with
 [Termux](https://termux.dev). Under the hood it's
@@ -313,29 +313,15 @@ The full attribution details are in [NOTICE](NOTICE).
 ## License
 
 The scripts and docs here are licensed under the
-[PolyForm Noncommercial License 1.0.0](LICENSE). Use them, change them and share
-them for any noncommercial purpose: personal projects, hobbies, learning,
-research, schools, charities and the like. Using them to make money is off the
-table unless you fall under one of the extra permissions below or get my permission first.
+[GNU General Public License v3.0](LICENSE) (GPL-3.0-only). In plain terms: use
+it, change it, share it, even commercially. If you hand copies of it (or
+something built from it) to other people, they get the same freedoms, which
+means you pass along the source and keep the license and notices.
 
-There are a few extra permissions so the small folks don't get caught up in this
-(full details in [ADDITIONAL-PERMISSIONS.md](ADDITIONAL-PERMISSIONS.md)):
-
-- **Creators and teachers:** videos, streams, articles, courses and the like
-  that feature this project are fine, even if they earn money. Just don't sell
-  or bundle copies of the software itself.
-- **Solo devs and tiny businesses:** free commercial use if you have fewer than
-  5 people and make under $10,000 USD a year, as long as you aren't reselling
-  the software or charging for access to it.
-- **Companies kicking the tires:** 30 days of internal evaluation, then you'll
-  need a commercial license.
-
-If you pass a copy on, include the license (or its URL), the
-[NOTICE](NOTICE) file and the additional permissions file, since that's where
-the required copyright line lives.
-
-Heads up that this is a source-available license, not an OSI-approved open
-source one.
+Running it yourself, on your own machine or your own server, doesn't oblige you
+to do anything. The questions people ask most (like "if I sell something that
+includes this, do I need to ship the source?") are answered in
+[LICENSE-FAQ.md](LICENSE-FAQ.md).
 
 A couple of things aren't covered by that license, though:
 
@@ -343,6 +329,11 @@ A couple of things aren't covered by that license, though:
   You can find its source at [proot-me/proot](https://github.com/proot-me/proot).
 - **The root filesystems** (Ubuntu, Debian, Alpine) get downloaded when you
   install, and every package inside keeps its own license.
+
+More details are in [NOTICE](NOTICE). Want to contribute? See
+[CONTRIBUTING.md](CONTRIBUTING.md). Need different terms, for example to build
+this into a closed-source product? See
+[ALTERNATIVE-LICENSING.md](ALTERNATIVE-LICENSING.md).
 
 ---
 

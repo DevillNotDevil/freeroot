@@ -1,34 +1,48 @@
-Required Notice: Copyright 2026 DevillNotDevil (https://github.com/DevillNotDevil/freeroot)
+Copyright (C) 2026 DevillNotDevil (https://github.com/DevillNotDevil/freeroot)
 
-Devill's Free Root is licensed under the PolyForm Noncommercial License
-1.0.0. See the LICENSE file or
-https://polyformproject.org/licenses/noncommercial/1.0.0
+Devill's Free Root is free software: you can redistribute it and/or modify it
+under the terms of the GNU General Public License version 3, as published by
+the Free Software Foundation. See the LICENSE file or
+https://www.gnu.org/licenses/gpl-3.0.html
 
-A few extra permissions (monetized content, tiny businesses, short
-evaluations) are in ADDITIONAL-PERMISSIONS.md.
+Devill's Free Root is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY, without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more
+details.
 
-That license covers the scripts and docs I wrote for this project. The
-pieces below are other people's work and stay under their own licenses.
+If you share this software or a modified version of it, please keep this
+notice, the copyright lines and the LICENSE file with it. The GPL requires you
+to keep them. See LICENSE-FAQ.md for what else you need to do.
 
-proot v5.5.0 (bundled binary)
-  Copyright (C) the PRoot authors, licensed under the GPL-2.0.
-  Source code: https://github.com/proot-me/proot
-  The scripts just run it as a separate program. The aarch64 static binary
-  comes from a community build of the same v5.5.0 source:
-  https://github.com/upleung/proot-releases
+Third-party components
 
-Root filesystem images (downloaded at install time, not stored in this repo)
-  - Ubuntu Base, from Canonical
-  - Debian rootfs (debuerreotype), plus the Docker Hub library/debian image
-    used for Debian 11
-  - Alpine Linux minirootfs, from the Alpine project
-  Each one is made of lots of packages with their own licenses. You'll find
-  them inside the installed system, for example in
-  /usr/share/doc/<package>/copyright on Ubuntu and Debian.
+  proot v5.5.0 (bundled binary)
+    Author:   the PRoot authors
+    License:  GPL-2.0
+    Source:   https://github.com/proot-me/proot
+    The scripts run it as a separate program. The binaries in this repo are
+    provided under their own license, not as part of this project's code. If
+    you want the source for the exact binaries I ship, the link above has it,
+    and you're welcome to ask me too (see the repo's issues page).
 
-Inspiration
+  proot aarch64 static binary
+    A community build of the same proot v5.5.0 source, from
+    https://github.com/upleung/proot-releases
+
+  Root filesystem images (downloaded at install time, not stored in this repo)
+    - Ubuntu Base, from Canonical
+    - Debian rootfs (debuerreotype), plus the Docker Hub library/debian image
+      used for Debian 11
+    - Alpine Linux minirootfs, from the Alpine project
+    Each one is made of lots of packages with their own licenses. You'll find
+    them inside the installed system, for example in
+    /usr/share/doc/<package>/copyright on Ubuntu and Debian.
+
+Credits
   The original idea came from foxytouxxx/freeroot
   (https://github.com/foxytouxxx/freeroot).
 
-Ubuntu, Debian and Alpine Linux are trademarks of their respective owners.
-This project isn't affiliated with or endorsed by any of them.
+Trademarks
+  Names and logos of this project and its author are not licensed for use under
+  the GPL. Ubuntu, Debian and Alpine Linux are trademarks of their respective
+  owners, and this project isn't affiliated with or endorsed by them.
