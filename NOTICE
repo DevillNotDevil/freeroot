@@ -14,12 +14,21 @@ Prebuilt proot binaries
 -----------------------
 
 The files `proot-x86_64` and `proot-aarch64` are statically linked builds of
-proot version 5.3.0, redistributed unmodified from the freeroot repository
-(where the build is credited to dxomg).
+proot version 5.5.0:
+
+  * `proot-x86_64` is the official static build published by the proot-me
+    project for the v5.5.0 release.
+
+  * `proot-aarch64` is a static ARM64 build of the same proot v5.5.0 source
+    (commit 25dc6a31), rebuilt from that source with the project's release
+    build steps by the community `proot-releases` build pipeline
+    (https://github.com/upleung/proot-releases). Its x86_64 sibling produced
+    by the same pipeline is byte-identical to the official proot-me binary.
 
   proot
   https://github.com/proot-me/proot
-  Copyright (C) 2011-2023 proot-me contributors
+  https://github.com/proot-me/proot/releases/tag/v5.5.0
+  Copyright (C) 2011-2024 proot-me contributors
   Licensed under the GNU General Public License, version 2 (GPL-2.0)
 
 proot is free software: you can redistribute it and/or modify it under the

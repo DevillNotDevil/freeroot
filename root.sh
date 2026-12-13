@@ -15,7 +15,7 @@ DISTRO_FILE="$ROOTFS_DIR/.distro"
 PROOT_BIN="$ROOTFS_DIR/usr/local/bin/proot"
 ARCHIVE="$ROOTFS_DIR/.devill-rootfs.tar.gz"
 MAX_RETRIES=50
-FALLBACK_PROOT_URL="https://raw.githubusercontent.com/foxytouxxx/freeroot/main"
+FALLBACK_PROOT_URL="https://raw.githubusercontent.com/DevillNotDevil/freeroot/main"
 DOCKER_REGISTRY="https://registry-1.docker.io/v2/library/debian"
 DOCKER_IMAGE="bullseye-slim"
 
@@ -539,6 +539,25 @@ install_proot() {
   chmod 755 "$PROOT_BIN" || die "Could not make proot executable."
 }
 
+# Refresh proot in an existing install when the bundled binary changed, so
+# that environments created before this update pick up the fixed build.
+sync_proot() {
+  [ -n "$SCRIPT_DIR" ] || return 0
+  [ -f "$SCRIPT_DIR/proot-$ARCH" ] || return 0
+  [ -x "$PROOT_BIN" ] || return 0
+
+  if command -v cmp >/dev/null 2>&1; then
+    cmp -s "$SCRIPT_DIR/proot-$ARCH" "$PROOT_BIN" && return 0
+  else
+    [ "$(sha256_of "$SCRIPT_DIR/proot-$ARCH")" = "$(sha256_of "$PROOT_BIN")" ] && return 0
+  fi
+
+  if cp "$SCRIPT_DIR/proot-$ARCH" "$PROOT_BIN" 2>/dev/null; then
+    chmod 755 "$PROOT_BIN" 2>/dev/null || true
+    say "Updated proot binary from the repository."
+  fi
+}
+
 setup_rootfs() {
   mkdir -p "$ROOTFS_DIR/root" "$ROOTFS_DIR/usr/local/bin"
   printf 'nameserver 1.1.1.1\nnameserver 1.0.0.1\n' > "$ROOTFS_DIR/etc/resolv.conf"
@@ -554,9 +573,32 @@ boot() {
     binds="$binds -b /etc/resolv.conf"
   fi
 
+  # Do not leak the host environment into the guest: a host PATH without
+  # /usr/sbin makes dpkg unable to find ldconfig/start-stop-daemon, and a
+  # host HOME points at a directory that does not exist inside the rootfs.
+  HOME=/root
+  USER=root
+  LOGNAME=root
+  TERM="${TERM:-xterm}"
+  LANG=C.UTF-8
+  case "$DISTRO" in
+    alpine) SHELL=/bin/ash ;;
+    *)      SHELL=/bin/bash ;;
+  esac
+  PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  export HOME USER LOGNAME TERM LANG SHELL PATH
+  unset LC_ALL LD_PRELOAD LD_LIBRARY_PATH 2>/dev/null || true
+
+  # proot runs /bin/sh when no command is given, ignoring $SHELL; ask for the
+  # distro's interactive shell explicitly when it is present.  The test must
+  # accept symlinks (e.g. Alpine's /bin/ash -> /bin/busybox) whose target
+  # only resolves inside the rootfs.
+  shell_bin="$SHELL"
+  [ -e "$ROOTFS_DIR$shell_bin" ] || [ -L "$ROOTFS_DIR$shell_bin" ] || shell_bin=/bin/sh
+
   good "Starting $(distro_label) as fake root (uid 0). Type 'exit' to leave."
   # shellcheck disable=SC2086
-  exec "$PROOT_BIN" --rootfs="$ROOTFS_DIR" -0 -w /root $binds --kill-on-exit
+  exec "$PROOT_BIN" --rootfs="$ROOTFS_DIR" -0 -w /root $binds --kill-on-exit "$shell_bin"
 }
 
 # ---------------------------------------------------------------------------
@@ -619,6 +661,7 @@ main() {
     fi
 
     [ -x "$PROOT_BIN" ] || install_proot
+    sync_proot
     boot
   fi
 

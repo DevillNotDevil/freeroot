@@ -196,7 +196,7 @@ The launcher runs:
 
 ```sh
 proot --rootfs="$PWD" -0 -w /root \
-  -b /dev -b /sys -b /proc -b /etc/resolv.conf --kill-on-exit
+  -b /dev -b /sys -b /proc -b /etc/resolv.conf --kill-on-exit /bin/bash
 ```
 
 - `--rootfs` makes the installed filesystem appear as `/`.
@@ -204,6 +204,12 @@ proot --rootfs="$PWD" -0 -w /root \
 - `-b /dev -b /sys -b /proc` expose the kernel filesystems.
 - `-b /etc/resolv.conf` reuses the host DNS configuration so networking works.
 - `--kill-on-exit` cleans up child processes when you leave.
+
+Before booting, the launcher also clears the host environment from the guest
+(`HOME=/root`, a complete `PATH` including `/usr/sbin` and `/sbin`, `SHELL`
+matching the distribution) so that `dpkg`, `apt` and similar tools find their
+helpers. It boots proot **v5.5.0**, whose correct `access()` translation is what
+lets `apt` read its GPG keyrings inside the sandbox.
 
 This is `ptrace`-based user-space emulation. It is **not** a real root shell:
 
@@ -266,6 +272,18 @@ while or use a different network if you hit the limit.
 **`Operation not permitted` from proot** – some hardened kernels disable
 `ptrace`. Try a normal Linux user account or a Termux install.
 
+**`apt update` fails with `NO_PUBKEY` / `add-apt-repository: not found`** – an
+existing installation made with an older proot. Launch it once with the current
+script; the launcher refreshes the bundled proot binary automatically (you will
+see `Updated proot binary from the repository.`). If you installed with an old
+copy, pull the latest repository first:
+
+```sh
+git -C ~/freeroot pull
+cd ~/freeroot
+bash root.sh
+```
+
 **No DNS inside the environment** – the installer writes Cloudflare DNS into
 `etc/resolv.conf`. If you moved the folder, re-run `root.sh` once so the file
 is refreshed.
@@ -275,9 +293,11 @@ is refreshed.
 ## Credits
 
 - [foxytouxxx/freeroot](https://github.com/foxytouxxx/freeroot) – original
-  concept and the prebuilt proot binaries (proot build credited there to
-  [dxomg](https://github.com/dxomg)).
-- [proot-me/proot](https://github.com/proot-me/proot) – proot, GPL-2.0.
+  concept.
+- [proot-me/proot](https://github.com/proot-me/proot) – proot v5.5.0, GPL-2.0.
+- [upleung/proot-releases](https://github.com/upleung/proot-releases) –
+  community pipeline that rebuilt the v5.5.0 aarch64 static binary from the
+  same upstream source and release steps.
 - Canonical, Debian and Alpine – the root filesystem images.
 - Docker Hub `library/debian` – Debian 11 minimal rootfs.
 

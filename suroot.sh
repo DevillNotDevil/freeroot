@@ -57,9 +57,38 @@ PROOT_BIN="$ROOTFS_DIR/usr/local/bin/proot"
 [ -x "$PROOT_BIN" ] ||
   die "proot is missing from $ROOTFS_DIR (run 'bash root.sh' once to restore it)."
 
+# Which shell to start when no command is given.
+DISTRO=""
+if [ -r "$ROOTFS_DIR/.distro" ]; then
+  read -r DISTRO _ < "$ROOTFS_DIR/.distro" || DISTRO=""
+fi
+
 binds="-b /dev -b /sys -b /proc"
 if [ -e /etc/resolv.conf ]; then
   binds="$binds -b /etc/resolv.conf"
+fi
+
+# Keep the host environment out of the guest (see root.sh).
+HOME=/root
+USER=root
+LOGNAME=root
+TERM="${TERM:-xterm}"
+LANG=C.UTF-8
+case "$DISTRO" in
+  alpine) SHELL=/bin/ash ;;
+  *)      SHELL=/bin/bash ;;
+esac
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+export HOME USER LOGNAME TERM LANG SHELL PATH
+unset LC_ALL LD_PRELOAD LD_LIBRARY_PATH 2>/dev/null || true
+
+# proot's default command is /bin/sh, ignoring $SHELL; start the distro shell
+# explicitly when no command was supplied (accept symlinks such as Alpine's
+# /bin/ash -> /bin/busybox).
+shell_bin="$SHELL"
+[ -e "$ROOTFS_DIR$shell_bin" ] || [ -L "$ROOTFS_DIR$shell_bin" ] || shell_bin=/bin/sh
+if [ "$#" -eq 0 ]; then
+  set -- "$shell_bin"
 fi
 
 # shellcheck disable=SC2086
