@@ -1,6 +1,6 @@
 # Devill's Free Root
 
-[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm_Noncommercial_1.0.0-blue.svg)](LICENSE)
 
 A fake root (uid 0) that runs on any Linux machine, or on an Android phone with
 [Termux](https://termux.dev). Under the hood it's
@@ -313,9 +313,16 @@ The full attribution details are in [NOTICE](NOTICE).
 ## License
 
 The scripts and docs here are licensed under the
-[Apache License 2.0](LICENSE). Use them, change them, share them, even in
-commercial stuff. Just keep the license and the [NOTICE](NOTICE) file with any
-copy you pass on, and say so if you changed something.
+[PolyForm Noncommercial License 1.0.0](LICENSE). Use them, change them and share
+them for any noncommercial purpose: personal projects, hobbies, learning,
+research, schools, charities and the like. Using them to make money is off the
+table unless you get permission from me first.
+
+If you pass a copy on, include the license (or its URL) and the
+[NOTICE](NOTICE) file, since that's where the required copyright line lives.
+
+Heads up that this is a source-available license, not an OSI-approved open
+source one.
 
 A couple of things aren't covered by that license, though:
 
