@@ -11,6 +11,12 @@ everything a normal root user can do within a proot sandbox.
 
 Inspired by [foxytouxxx/freeroot](https://github.com/foxytouxxx/freeroot).
 
+| Script | Purpose |
+|---|---|
+| `root.sh` | Installer and normal launcher (menu + CLI) |
+| `noninteractive.sh` | No-menu wrapper for scripts and automation |
+| `suroot.sh` | Instant root shell in an already-installed environment |
+
 ---
 
 ## Requirements
@@ -71,6 +77,35 @@ folder:
 ```sh
 bash root.sh
 ```
+
+Or jump straight in with the instant-root launcher (no menu, no checks, no
+downloads):
+
+```sh
+bash suroot.sh
+```
+
+---
+
+## Instant root with suroot.sh
+
+Once an environment is installed, `suroot.sh` is the fastest way back in — it
+behaves like `su` for the fake-root sandbox:
+
+```sh
+bash suroot.sh                  # interactive root shell
+bash suroot.sh id -u            # run a single command as root
+bash suroot.sh sh -c 'apt update'
+```
+
+Run it from the install folder, or point at an environment elsewhere:
+
+```sh
+DEVIL_ROOT=~/freeroot bash suroot.sh
+```
+
+It refuses to do anything if no environment is installed, so run
+`bash root.sh` first.
 
 ---
 
